@@ -6,6 +6,7 @@ import {
 	TransactionHistory,
 	UsageCreditsCard,
 	useAccountStore,
+	isPaygPlan,
 	useIsWalletAccount,
 	useSubscription,
 } from "@libertai/auth";
@@ -18,23 +19,35 @@ export function BillingPlans() {
 	const isAuthenticated = useAccountStore((state) => state.isAuthenticated);
 	const isWalletAccount = useIsWalletAccount();
 	const { data: subscription } = useSubscription();
+	const isPayg = isPaygPlan(subscription?.tier);
 
 	return (
 		<div className="container mx-auto px-4 py-8">
 			<div className="flex flex-col space-y-10 max-w-5xl mx-auto">
 				<div>
 					<h1 className="text-3xl font-bold">Billing</h1>
-					<p className="text-muted-foreground mt-1">Manage your plan, buy credits, and review your transactions</p>
+					<p className="text-muted-foreground mt-1">
+						{isPayg
+							? "Manage your credits and review your transactions"
+							: "Manage your plan, buy credits, and review your transactions"}
+					</p>
 				</div>
 
-				<PlansSection onRequireAuth={() => navigate({ to: "/login", search: { redirect: pathname } })} />
+				<PlansSection
+					onRequireAuth={() => navigate({ to: "/login", search: { redirect: pathname } })}
+					onTopUp={() => navigate({ to: "/top-up" })}
+				/>
 
 				{/* Balance + transactions only make sense for a signed-in user; plans stay visible to all. */}
 				{isAuthenticated && (
 					<>
 						<UsageCreditsCard
 							balance={subscription?.prepaid_balance ?? 0}
-							description="Used once your plan allowance runs out. Top up after you hit a limit."
+							description={
+								isPayg
+									? "All usage is billed from your credits."
+									: "Used once your plan allowance runs out. Top up after you hit a limit."
+							}
 							onBuyCredits={() => navigate({ to: "/top-up" })}
 						/>
 						<TransactionHistory />

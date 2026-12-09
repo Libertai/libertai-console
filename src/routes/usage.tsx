@@ -14,7 +14,7 @@ import { useRequireAuth } from "@/hooks/use-auth";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useUsageStats } from "@/hooks/data/use-stats";
-import { useSubscription, AllowanceBar } from "@libertai/auth";
+import { useSubscription, AllowanceBar, isPaygPlan } from "@libertai/auth";
 import { Calendar } from "@libertai/ui/calendar";
 import { Popover, PopoverAnchor, PopoverContent } from "@libertai/ui/popover";
 import { ToggleGroup } from "@libertai/ui/toggle-group";
@@ -64,38 +64,42 @@ function AllowanceCountdown({
 function OverviewView() {
 	const { data: subscription } = useSubscription();
 	const currentTier = subscription?.tier ?? "free";
+	const isPayg = isPaygPlan(subscription?.tier);
 
 	return (
 		<div className="flex flex-col space-y-6">
-			<Card>
-				<CardHeader
-					icon={<Zap className="h-5 w-5 text-primary" />}
-					title={
-						<>
-							Current plan: <span className="capitalize text-primary-text">{currentTier}</span>
-							{subscription?.cancel_at_period_end && (
-								<span className="text-sm font-normal text-muted-foreground ml-2">(cancels at period end)</span>
-							)}
-						</>
-					}
-					action={
-						<Button variant="outline" size="sm" asChild>
-							<Link to="/billing">Manage plan</Link>
-						</Button>
-					}
-				/>
+			{/* Waits for the subscription so a payg account never flashes plan limits. */}
+			{subscription && !isPayg && (
+				<Card>
+					<CardHeader
+						icon={<Zap className="h-5 w-5 text-primary" />}
+						title={
+							<>
+								Current plan: <span className="capitalize text-primary-text">{currentTier}</span>
+								{subscription?.cancel_at_period_end && (
+									<span className="text-sm font-normal text-muted-foreground ml-2">(cancels at period end)</span>
+								)}
+							</>
+						}
+						action={
+							<Button variant="outline" size="sm" asChild>
+								<Link to="/billing">Manage plan</Link>
+							</Button>
+						}
+					/>
 
-				<AllowanceCountdown
-					window5h={{
-						percent: subscription?.window_5h_used_percent ?? 0,
-						resetsAt: subscription?.window_5h_resets_at,
-					}}
-					weekly={{
-						percent: subscription?.weekly_used_percent ?? 0,
-						resetsAt: subscription?.weekly_resets_at,
-					}}
-				/>
-			</Card>
+					<AllowanceCountdown
+						window5h={{
+							percent: subscription?.window_5h_used_percent ?? 0,
+							resetsAt: subscription?.window_5h_resets_at,
+						}}
+						weekly={{
+							percent: subscription?.weekly_used_percent ?? 0,
+							resetsAt: subscription?.weekly_resets_at,
+						}}
+					/>
+				</Card>
+			)}
 
 			<Card>
 				<CardHeader
@@ -104,7 +108,9 @@ function OverviewView() {
 					title={
 						<div>
 							<div className="text-lg font-semibold">Prepaid credits</div>
-							<p className="text-sm font-normal text-muted-foreground">Used once your plan allowance runs out</p>
+							<p className="text-sm font-normal text-muted-foreground">
+								{isPayg ? "All usage is billed from your credits" : "Used once your plan allowance runs out"}
+							</p>
 						</div>
 					}
 					action={
