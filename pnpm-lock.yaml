@@ -6449,8 +6449,8 @@ packages:
     peerDependencies:
       seroval: ^1.8.0
 
-  seroval@1.9.5:
-    resolution: {integrity: sha512-oNr6ehlrUNc3AaxwYEiqWxolMnAXj4GZmQ6IlNrgfUmkMzJ6Bg2+RWcIPIfldhpYVOwkI61TJBujemAPfMsc7A==}
+  seroval@1.9.7:
+    resolution: {integrity: sha512-Ddr2ZJrkw5jaec8bUkbzuIsc6i2Rp8Jgy8azLD5TfmDlPMxivxpLQb+XkDBomUFe/AlwCVxpCS7eNCQ/MVBZSw==}
     engines: {node: '>=20'}
 
   serve-static@1.16.3:
@@ -11311,8 +11311,8 @@ snapshots:
     dependencies:
       '@tanstack/history': 1.162.5
       cookie-es: 3.1.1
-      seroval: 1.9.5
-      seroval-plugins: 1.9.1(seroval@1.9.5)
+      seroval: 1.9.7
+      seroval-plugins: 1.9.1(seroval@1.9.7)
 
   '@tanstack/router-generator@1.167.46':
     dependencies:
@@ -15621,11 +15621,11 @@ snapshots:
 
   serialize-error@2.1.0: {}
 
-  seroval-plugins@1.9.1(seroval@1.9.5):
+  seroval-plugins@1.9.1(seroval@1.9.7):
     dependencies:
-      seroval: 1.9.5
+      seroval: 1.9.7
 
-  seroval@1.9.5: {}
+  seroval@1.9.7: {}
 
   serve-static@1.16.3:
     dependencies:
